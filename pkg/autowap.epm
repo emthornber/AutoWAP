@@ -24,6 +24,9 @@
 #   01 February, 2026 - E M Thornber
 #   Switched to python3-libgpiod for Trixie compatibility
 #
+#   25 December, 2026 - E M Thornber
+#   Build a package for both Bookworm and Trixie (and later)
+#
 ################################################################################
 #
 # Utilities
@@ -45,8 +48,9 @@ $service=/usr/lib/systemd/system
 %version ${version}
 
 %requires network-manager
-%requires python3-libgpiod
-
+%if !${release}
+    %requires python3-libgpiod
+%endif
 %incompat autohs
 
 d 755 root root /usr -
@@ -60,7 +64,11 @@ d 755 root root $hotspot -
 
 # AutoHotspot script, and service
 f 755 root root ${bindir}/autowapctl            ${srcdir}/${script}/autowapctl.bash
+%if ${release}
+f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/gpiod_set_pin_value.py
+%else
 f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/libgpiod_set_pin_value.py
+%endif
 f 644 root root ${service}/autowapctl.service   ${srcdir}/${config}/autowapctl.service
 
 # AutoHotspot configuration files

@@ -1,11 +1,19 @@
 #
 
+autowap (2.0.2) trixie; urgency=low
+
+- Adjusted package build configuration to handle both Bookworm and Trixie environments.
+
+-- Mark Thornber <mark.thornber@gmail.com> Fri, 25 Dec 2026 13:21:00 +0000
+
 autowap (1.0.7) bookworm; urgency=low
 
 - Reworked creation of Access Point.
 - Hide ap_channel configuration item as no longer used.
 
 -- Mark Thornber <mark.thornber@gmail.com> Thu, 11 Dec 2025 09:56:27 +0000
+
+autowap (1.0.6) bookworm; urgency=low
 
 - Changed package filename to remove PiOS release number and add distribution name.
 
