@@ -31,7 +31,7 @@ ARCH := all
 EPM := $(shell which epm)
 CODENAME := $(shell lsb_release -sc)
 PKGDEFN := $(SDIR)/pkg/$(PKGNAME).epm
-RELEASE := $(shell lsb_release -sr 2>/dev/null)
+RELEASE := $(shell lsb_release -sr)
 RM=/usr/bin/rm -f
 TS=`date "+%y%m%d-%H%M"`
 CFG_BASE=./config
@@ -42,12 +42,6 @@ pkgs: portable deb
 
 deb portable:
 	sudo $(RM) $(ODIR)/$@-*.log
-	if [ ${RELEASE} == 12]; then \
-		echo "Building $@ package for ${CODENAME}-${ARCH} release ${RELEASE}"; \
-		unset RELEASE; \
-	else \
-		echo "Building $@ package for ${CODENAME}-${ARCH}"; \
-	fi
-	sudo $(EPM) -a $(ARCH) -f $@ -m $(CODENAME)-$(ARCH) -vv --output-dir $(ODIR) \
-	release=$(RELEASE) srcdir=$(SDIR) version=$(VERS) $(PKGNAME) $(PKGDEFN) 2>&1 |
-	tee $(ODIR)/$@-$(TS).log
+	if [ ${RELEASE} ne 12 ]; then RELEASE=; fi
+	echo "Building $@ package for ${CODENAME}-${ARCH}"
+	sudo $(EPM) -a $(ARCH) -f $@ -m $(CODENAME)-$(ARCH) -vv --output-dir $(ODIR) bookworm=$(RELEASE) srcdir=$(SDIR) version=$(VERS) $(PKGNAME) $(PKGDEFN) 2>&1 | tee $(ODIR)/$@-$(TS).log

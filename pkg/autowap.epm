@@ -25,9 +25,13 @@
 #   Switched to python3-libgpiod for Trixie compatibility
 #
 #   25 December, 2026 - E M Thornber
-#   Build a package for both Bookworm and Trixie (and later)
+#   Build a package for either Bookworm or Trixie and successors
 #
 ################################################################################
+#
+#   Note:  The variable 'bookworm' is defined if and only if the build platform
+#   is Bookworm (currently OldStable).  This is used to handle the differences of 
+#   accessing the GPIO pins in Bookworm or Trixie (and later ?)
 #
 # Utilities
 $AWK=/usr/bin/awk
@@ -48,7 +52,7 @@ $service=/usr/lib/systemd/system
 %version ${version}
 
 %requires network-manager
-%if !${release}
+%ifdef !bookworm
     %requires python3-libgpiod
 %endif
 %incompat autohs
@@ -64,8 +68,8 @@ d 755 root root $hotspot -
 
 # AutoHotspot script, and service
 f 755 root root ${bindir}/autowapctl            ${srcdir}/${script}/autowapctl.bash
-%if ${release}
-f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/gpiod_set_pin_value.py
+%ifdef bookworm
+f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/gpio_set_pin_value.py
 %else
 f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/libgpiod_set_pin_value.py
 %endif
