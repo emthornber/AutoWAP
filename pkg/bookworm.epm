@@ -1,0 +1,2 @@
+# Bookworm-specific epm list items
+f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/gpio_set_pin_value.py

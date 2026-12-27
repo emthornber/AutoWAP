@@ -29,10 +29,6 @@
 #
 ################################################################################
 #
-#   Note:  The variable 'bookworm' is defined if and only if the build platform
-#   is Bookworm (currently OldStable).  This is used to handle the differences of 
-#   accessing the GPIO pins in Bookworm or Trixie (and later ?)
-#
 # Utilities
 $AWK=/usr/bin/awk
 $SCTL=/usr/bin/systemctl
@@ -52,9 +48,6 @@ $service=/usr/lib/systemd/system
 %version ${version}
 
 %requires network-manager
-%ifdef !bookworm
-    %requires python3-libgpiod
-%endif
 %incompat autohs
 
 d 755 root root /usr -
@@ -68,16 +61,18 @@ d 755 root root $hotspot -
 
 # AutoHotspot script, and service
 f 755 root root ${bindir}/autowapctl            ${srcdir}/${script}/autowapctl.bash
-%ifdef bookworm
-f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/gpio_set_pin_value.py
-%else
-f 755 root root ${bindir}/gpio_set_pin_value.py ${srcdir}/${script}/libgpiod_set_pin_value.py
-%endif
 f 644 root root ${service}/autowapctl.service   ${srcdir}/${config}/autowapctl.service
 
 # AutoHotspot configuration files
 f 644 root root ${hotspot}/hotspot.cfg  ${srcdir}/${config}/autowap.conf
 f 644 root root ${hotspot}/hotspot.json ${srcdir}/${config}/autowap-config-defn.json
+
+################################################################################
+#   The variable 'release' is set to the CodeName of the build platform.  There
+#   are two epm list files - bookworm.epm & trixie.epm - that contain the
+#   package definitions specific to each build platform.
+#
+%include ./pkg/${release}.epm
 
 %literal(changelog) CHANGES.md
 
